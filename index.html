@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182c3e">
+  <meta name="description" content="Inspect a PDF against converted Markdown. Find unaligned text, return to the original page, and keep a record of your review. Local, open source, and no uploads.">
+  <title>ExtractLens — PDF to Markdown review</title>
+  <link rel="stylesheet" href="./web/styles.css">
+</head>
+<body>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 5 10 7-10 7z"/></symbol>
+    <symbol id="icon-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="icon-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  </defs></svg>
+
+  <a class="skip-link" href="#workspace" data-i18n="skip">Skip to review workspace</a>
+  <header class="topbar">
+    <div class="brand" aria-label="ExtractLens">
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M8 5h14l6 6v20H8z"/><path d="M22 5v7h6M13 16h9M13 21h6"/><circle cx="24" cy="25" r="6"/><path d="m28.5 29.5 4 4"/></svg>
+      <div><span class="brand-name">ExtractLens</span><span class="brand-caption" data-i18n="brandCaption">PDF → Markdown review</span></div>
+    </div>
+    <div class="topbar-actions">
+      <span class="local-badge"><span class="status-dot"></span><span data-i18n="localBadge">Local · no uploads</span></span>
+      <div class="language-switch" role="group" aria-label="Language">
+        <button id="langEn" type="button" lang="en" aria-pressed="true">EN</button><button id="langJa" type="button" lang="ja" aria-pressed="false">日本語</button>
+      </div>
+      <button id="helpButton" class="icon-button" type="button" data-i18n-aria="help" title="What this checks"><svg class="icon"><use href="#icon-info"/></svg></button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="input-section" aria-labelledby="workspaceTitle">
+      <div class="section-heading">
+        <div><h1 id="workspaceTitle" data-i18n="workspaceTitle">A closer look at your conversion.</h1><p data-i18n="intro">Check unaligned text against the original page, then record your review.</p></div>
+        <div class="heading-actions"><span id="demoBadge" class="demo-badge" hidden data-i18n="syntheticDemo">Synthetic sample</span><button id="demoButton" class="button button-quiet" type="button"><svg class="icon"><use href="#icon-play"/></svg><span data-i18n="loadDemo">Try a sample</span></button><button id="clearButton" class="button button-quiet" type="button"><svg class="icon"><use href="#icon-reset"/></svg><span data-i18n="clear">Clear</span></button></div>
+      </div>
+      <div class="input-strip">
+        <button id="pdfDrop" class="file-card" type="button" aria-describedby="pdfMeta">
+          <span class="file-icon file-icon-pdf"><svg class="icon"><use href="#icon-file"/></svg><span>PDF</span></span>
+          <span class="file-card-copy"><span class="field-eyebrow" data-i18n="sourcePdf">Source PDF</span><strong id="pdfName" data-i18n="choosePdf">Choose or drop a PDF</strong><span id="pdfMeta" class="file-meta" data-i18n="pdfHint">The original document</span></span>
+          <svg class="icon upload-icon"><use href="#icon-upload"/></svg>
+        </button>
+        <input id="pdfFile" class="visually-hidden" type="file" accept=".pdf,application/pdf" tabindex="-1" aria-label="Choose source PDF">
+        <button id="mdDrop" class="file-card" type="button" aria-describedby="mdMeta">
+          <span class="file-icon file-icon-md"><svg class="icon"><use href="#icon-file"/></svg><span>MD</span></span>
+          <span class="file-card-copy"><span class="field-eyebrow" data-i18n="convertedMarkdown">Converted Markdown</span><strong id="mdName" data-i18n="chooseMarkdown">Choose a file or paste below</strong><span id="mdMeta" class="file-meta" data-i18n="markdownHint">From any converter</span></span>
+          <svg class="icon upload-icon"><use href="#icon-upload"/></svg>
+        </button>
+        <input id="mdFile" class="visually-hidden" type="file" accept=".md,.markdown,.txt,text/plain,text/markdown" tabindex="-1" aria-label="Choose Markdown file">
+        <button id="analyzeButton" class="button button-primary analyze-button" type="button" disabled><svg class="icon"><use href="#icon-search"/></svg><span data-i18n="check">Check conversion</span><span class="shortcut" aria-hidden="true">⌘ / Ctrl ↵</span></button>
+      </div>
+      <div class="input-options">
+        <label class="checkbox-label"><input id="ignoreEdges" type="checkbox"><span data-i18n="ignoreEdges">Skip page headers & footers</span><span class="option-detail" data-i18n="edgeHint">top / bottom 5%</span></label>
+        <p class="scope-note" data-i18n="scopeNote">Text alignment, not a correctness score.</p>
+      </div>
+    </section>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden><svg class="icon"><use href="#icon-info"/></svg><span id="noticeText"></span><button id="dismissNotice" class="icon-button" type="button" data-i18n-aria="dismiss"><svg class="icon"><use href="#icon-close"/></svg></button></div>
+    <div id="progressRow" class="progress-row" role="status" aria-live="polite" hidden><span class="spinner" aria-hidden="true"></span><span id="progressText"></span></div>
+
+    <section class="review-summary" aria-label="Review summary" data-i18n-aria="summaryLabel">
+      <div class="summary-heading"><span id="resultStatus" class="result-status" role="status" aria-live="polite" data-state="empty" data-i18n="readyWhenYouAre">Ready when you are</span><span id="resultMeta" class="summary-meta" data-i18n="summaryHint">Add both documents to start.</span></div>
+      <div class="summary-metrics">
+        <div class="metric"><span id="numberCount" class="metric-value">—</span><span data-i18n="unmatchedNumbers">Unmatched numbers</span></div>
+        <div class="metric"><span id="textCount" class="metric-value">—</span><span data-i18n="unalignedPassages">Unaligned passages</span></div>
+        <div class="metric"><span id="ambiguousCount" class="metric-value">—</span><span data-i18n="ambiguousNumbers">Ambiguous numbers</span></div>
+        <div class="metric"><span id="unverifiedCount" class="metric-value">—</span><span data-i18n="unverifiedPages">Unverified pages</span></div>
+      </div>
+      <div class="report-actions"><div class="report-buttons"><button id="saveJson" class="button button-small" type="button" disabled><svg class="icon"><use href="#icon-download"/></svg><span data-i18n="saveReview">Save review</span><span class="format-tag">JSON</span></button><button id="saveHtml" class="button button-small" type="button" disabled><span data-i18n="exportReport">Export report</span><span class="format-tag">HTML</span></button><button id="importReview" class="button button-small button-quiet" type="button" disabled data-i18n="importReview">Import review</button><input id="reviewFile" class="visually-hidden" type="file" accept=".json,application/json" tabindex="-1" aria-label="Import saved review"></div><p data-i18n="reportPrivacy">Reports contain text excerpts. Check before sharing.</p></div>
+    </section>
+
+    <div id="staleBanner" class="stale-banner" role="status" hidden><svg class="icon"><use href="#icon-reset"/></svg><span data-i18n="staleMessage">The inputs changed. Run the check again to refresh findings and review decisions.</span><button id="recheckButton" type="button" class="button button-small" data-i18n="recheck">Recheck</button></div>
+
+    <section id="workspace" class="workspace" aria-label="Document review workspace" data-i18n-aria="workspaceLabel" tabindex="-1">
+      <aside class="panel evidence-panel" aria-labelledby="evidenceTitle">
+        <div class="panel-heading"><div><span class="panel-eyebrow" data-i18n="reviewQueue">Review queue</span><h2 id="evidenceTitle" data-i18n="findings">Findings</h2></div><span id="findingCount" class="count-badge">0</span></div>
+        <div class="finding-filters">
+          <label class="search-box"><svg class="icon"><use href="#icon-search"/></svg><input id="findingSearch" type="search" data-i18n-placeholder="searchFindings" placeholder="Search findings" data-i18n-aria="searchFindings" disabled></label>
+          <div class="filter-row"><label><span class="visually-hidden" data-i18n="kindFilter">Finding kind</span><select id="kindFilter" disabled><option value="all" data-i18n="allKinds">All kinds</option><option value="number" data-i18n="numbers">Numbers</option><option value="text" data-i18n="text">Text</option><option value="ambiguous" data-i18n="ambiguous">Ambiguous</option><option value="unverified" data-i18n="unverified">Unverified</option></select></label><label><span class="visually-hidden" data-i18n="pageFilter">Page</span><select id="pageFilter" disabled><option value="all" data-i18n="allPages">All pages</option></select></label></div>
+          <label class="review-filter-label"><span data-i18n="show">Show</span><select id="reviewFilter" disabled><option value="all" data-i18n="allDecisions">All decisions</option><option value="open" data-i18n="open">Open</option><option value="checked" data-i18n="checked">Checked</option><option value="ignored" data-i18n="ignored">Ignored</option></select></label>
+        </div>
+        <div id="findingList" class="finding-list" role="list" aria-label="Findings" data-i18n-aria="findings"><div class="empty-findings"><span class="empty-rule"></span><h3 data-i18n="findingsEmptyTitle">Start with the evidence.</h3><p data-i18n="findingsEmpty">Unaligned passages and numbers will appear here after a check.</p></div></div>
+        <div id="listFooter" class="list-footer" hidden><span id="listSummary"></span><button id="loadMore" class="button button-small button-quiet" type="button" data-i18n="showMore">Show more</button></div>
+        <section id="decisionPanel" class="decision-panel" aria-labelledby="decisionTitle" hidden>
+          <div class="decision-heading"><h3 id="decisionTitle" data-i18n="yourReview">Your review</h3><span id="decisionPage" class="page-tag"></span></div>
+          <p id="findingReason" class="finding-reason"></p>
+          <div class="evidence-jumps"><button id="viewSource" type="button" class="text-button"><svg class="icon"><use href="#icon-eye"/></svg><span data-i18n="viewSource">View PDF</span></button><button id="viewMarkdown" type="button" class="text-button"><span data-i18n="viewMarkdown">Go to Markdown</span><svg class="icon"><use href="#icon-arrow"/></svg></button></div>
+          <label class="decision-label" for="reviewStatus" data-i18n="decision">Decision</label>
+          <select id="reviewStatus"><option value="open" data-i18n="open">Open</option><option value="checked" data-i18n="checked">Checked</option><option value="ignored" data-i18n="ignored">Ignored</option></select>
+          <label class="decision-label" for="reviewReason" id="reasonLabel" data-i18n="reviewNote">Note (optional)</label>
+          <textarea id="reviewReason" rows="2" maxlength="1000" data-i18n-placeholder="reviewNotePlaceholder" placeholder="What did you find on the original page?"></textarea>
+          <button id="saveDecision" class="button button-decision" type="button"><svg class="icon"><use href="#icon-check"/></svg><span data-i18n="saveDecision">Save decision</span></button>
+          <p class="session-note" data-i18n="sessionNote">Kept in this tab. Save review to keep your decisions.</p>
+        </section>
+      </aside>
+
+      <section class="panel pdf-panel" aria-labelledby="pdfTitle">
+        <div class="panel-heading viewer-heading"><div><span class="panel-eyebrow" data-i18n="originalDocument">Original document</span><h2 id="pdfTitle" data-i18n="sourcePage">Source page</h2></div><span id="pdfTextBadge" class="quiet-badge" data-i18n="pdfSource">PDF source</span></div>
+        <div class="viewer-toolbar"><div class="page-controls"><button id="previousPage" class="icon-button" type="button" data-i18n-aria="previousPage" disabled><svg class="icon"><use href="#icon-left"/></svg></button><label class="page-input-label"><span data-i18n="page">Page</span><input id="pageInput" type="number" min="1" step="1" value="1" aria-label="Page number" data-i18n-aria="pageNumber" disabled><span id="pageTotal">/ —</span></label><button id="nextPage" class="icon-button" type="button" data-i18n-aria="nextPage" disabled><svg class="icon"><use href="#icon-right"/></svg></button></div><div class="zoom-controls"><button id="zoomOut" class="icon-button" type="button" data-i18n-aria="zoomOut" disabled>−</button><button id="fitPage" class="fit-button" type="button" data-i18n="fit" disabled>Fit</button><button id="zoomIn" class="icon-button" type="button" data-i18n-aria="zoomIn" disabled>+</button></div></div>
+        <div id="pdfViewport" class="pdf-viewport" tabindex="0" data-i18n-aria="pdfViewer" aria-label="PDF viewer. Use left and right arrow keys to change pages.">
+          <div id="pdfEmpty" class="pdf-empty"><svg class="empty-document" viewBox="0 0 160 180" aria-hidden="true"><rect x="28" y="16" width="106" height="144" rx="5"/><path d="M48 43h57M48 55h39M48 76h60M48 88h60M48 100h28M48 124h60M48 136h43"/><rect class="sample-highlight" x="77" y="80" width="39" height="16" rx="3"/><circle cx="118" cy="128" r="22"/><path class="lens-handle" d="m135 145 15 15"/></svg><h3 data-i18n="pdfEmptyTitle">Keep the original in sight.</h3><p data-i18n="pdfEmpty">Add a PDF to inspect its pages. Findings will take you straight to the source.</p></div>
+          <div id="pageSurface" class="page-surface" hidden><canvas id="pdfCanvas" role="img" aria-label="PDF page"></canvas><div id="highlightLayer" class="highlight-layer"></div></div>
+          <div id="pageLoading" class="page-loading" role="status" hidden><span class="spinner" aria-hidden="true"></span><span data-i18n="renderingPage">Rendering page…</span></div>
+        </div>
+        <div class="viewer-footer"><span id="sourceSelection" data-i18n="sourceFooter">Highlights mark extracted text spans.</span><span class="legend"><span class="legend-dot"></span><span data-i18n="reviewCandidate">Review candidate</span></span></div>
+      </section>
+
+      <section class="panel markdown-panel" aria-labelledby="markdownTitle">
+        <div class="panel-heading"><div><span class="panel-eyebrow" data-i18n="conversionOutput">Conversion output</span><h2 id="markdownTitle">Markdown</h2></div><span id="editorBadge" class="quiet-badge" data-i18n="editable">Editable</span></div>
+        <div class="editor-context"><span id="targetContext" data-i18n="editorContext">Select a finding to locate its nearest context.</span><button id="focusLine" type="button" class="text-button" hidden data-i18n="focusLine">Focus line</button></div>
+        <div id="editorWrap" class="editor-wrap"><div class="line-gutter" aria-hidden="true"><pre id="lineNumbers">1</pre><span id="gutterFocus" class="gutter-focus" hidden></span></div><div id="editorLineFocus" class="editor-line-focus" aria-hidden="true" hidden></div><textarea id="markdownEditor" class="markdown-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Markdown editor" data-i18n-aria="markdownEditor" data-i18n-placeholder="editorPlaceholder" placeholder="# Your converted document&#10;&#10;Paste Markdown here, or choose a file above."></textarea></div>
+        <div class="editor-footer"><span id="editorStats">0 chars · 1 line</span><button id="downloadMarkdown" type="button" class="text-button" disabled><svg class="icon"><use href="#icon-download"/></svg><span data-i18n="downloadMd">Download .md</span></button></div>
+      </section>
+    </section>
+
+    <footer class="app-footer"><p data-i18n="footerLimit">A review aid, not proof of accuracy. Images, formulas, table relationships, and reading order need a human check.</p><button id="warningsButton" class="text-button" type="button" hidden></button><button id="footerHelp" class="text-button" type="button" data-i18n="whatIsChecked">What is checked?</button><a class="text-button" href="https://github.com/dcftradingcrypt/extractlens" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+  </main>
+
+  <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><div class="dialog-heading"><div><span class="panel-eyebrow">ExtractLens</span><h2 id="helpTitle" data-i18n="whatIsChecked">What is checked?</h2></div><form method="dialog"><button class="icon-button" type="submit" data-i18n-aria="close"><svg class="icon"><use href="#icon-close"/></svg></button></form></div><div class="dialog-body"><p class="help-lead" data-i18n="helpLead">ExtractLens compares text extracted from a PDF with the visible text in Markdown. It helps you decide where to look.</p><h3 data-i18n="helpFindingsTitle">Read a finding as a question</h3><p data-i18n="helpFindings">“Unmatched” means an occurrence could not be aligned. It may be missing, deliberately omitted, or written in a different order. Repeated numbers can be ambiguous. Check the original page before deciding.</p><h3 data-i18n="helpLimitsTitle">What remains unverified</h3><p data-i18n="helpLimits">This check does not verify images, handwriting, formula meaning, table relationships, reading order, or whether a PDF’s text layer accurately represents its page. Pages with no extractable text are marked unverified. Highlights can include nearby characters because they follow PDF text spans.</p><h3 data-i18n="helpPrivacyTitle">Your files, your review</h3><p data-i18n="helpPrivacy">Files are processed in this browser tab and are not uploaded. There is no automatic saving. JSON and HTML exports include text excerpts; review them before sharing. Imported decisions must match the exact inputs and check options.</p><h3 data-i18n="helpKeyboardTitle">Keyboard shortcuts</h3><p data-i18n="helpKeyboard">Ctrl / ⌘ + Enter runs the check. Use ↑ / ↓ in the finding list to move between findings, and ← / → in the PDF viewer to change pages.</p><section id="warningsSection" hidden><h3 data-i18n="warnings">Check notes</h3><ul id="warningList"></ul></section></div><form method="dialog" class="dialog-footer"><button class="button button-primary" type="submit" data-i18n="gotIt">Got it</button></form></dialog>
+  <noscript><p class="noscript-message">ExtractLens needs JavaScript to read and review documents locally.</p></noscript>
+  <script type="module" src="./web/app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import './vendor.mjs';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const out=path.join(root,'dist');
+fs.rmSync(out,{recursive:true,force:true});
+fs.mkdirSync(out,{recursive:true});
+for(const name of ['index.html','src','web','vendor'])fs.cpSync(path.join(root,name),path.join(out,name),{recursive:true});
+fs.mkdirSync(path.join(out,'examples'),{recursive:true});
+for(const name of ['demo.pdf','demo.md','demo-complete.md','FONT_LICENSE.txt'])fs.copyFileSync(path.join(root,'examples',name),path.join(out,'examples',name));
+for(const name of ['LICENSE','THIRD_PARTY_NOTICES.md'])if(fs.existsSync(path.join(root,name)))fs.copyFileSync(path.join(root,name),path.join(out,name));
+fs.writeFileSync(path.join(out,'.nojekyll'),'');
+console.log('Built dist/ with local PDF.js assets and a real PDF demo.');

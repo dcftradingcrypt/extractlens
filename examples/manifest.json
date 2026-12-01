@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "description": "All names, text and values are fabricated. No private source document is included.",
+  "generation": "python scripts/make-fixtures.py (reportlab, Pillow, pypdf, DejaVu fonts)",
+  "fixtures": [
+    {
+      "pdf": "demo.pdf",
+      "target": "demo.md",
+      "completeTarget": "demo-complete.md",
+      "pages": [
+        {
+          "number": 1,
+          "status": "text"
+        },
+        {
+          "number": 2,
+          "status": "text"
+        },
+        {
+          "number": 3,
+          "status": "no-text"
+        }
+      ],
+      "intendedOmissions": [
+        {
+          "page": 1,
+          "kind": "number",
+          "sourceText": "842",
+          "context": "Intake checks"
+        },
+        {
+          "page": 1,
+          "kind": "text",
+          "sourceText": "Hold the fallback queue open until the regional leads sign the handover note."
+        }
+      ],
+      "splitTextRuns": {
+        "page": 1,
+        "runs": [
+          "4",
+          "80"
+        ],
+        "expectedText": "480"
+      },
+      "expectedUnverifiedPages": [
+        3
+      ],
+      "notes": "Complete target includes a manual transcript of the image page; this never verifies its pixels. Exact finding grouping is not prescribed."
+    },
+    {
+      "pdf": "numbers.pdf",
+      "completeTarget": "numbers-complete.md",
+      "targets": [
+        "numbers-swapped.md",
+        "numbers-missing-repeat.md"
+      ],
+      "checks": [
+        "Same number in a different row must not settle a missing occurrence.",
+        "Swapped 40 and 17 values remain review candidates.",
+        "Minus sign, decimal punctuation and percent sign must survive normalization."
+      ]
+    },
+    {
+      "pdf": "rotated.pdf",
+      "target": "rotated.md",
+      "rotation": 90,
+      "checks": [
+        "Text extraction and viewport-space boxes respect page rotation."
+      ]
+    },
+    {
+      "pdf": "cjk.pdf",
+      "target": "cjk.md",
+      "font": "HeiseiKakuGo-W5 (CID font)",
+      "checks": [
+        "Japanese Unicode text remains available; segmentation is not semantic validation."
+      ]
+    },
+    {
+      "pdf": "scanned.pdf",
+      "target": "scanned.md",
+      "expectedUnverifiedPages": [
+        1
+      ]
+    },
+    {
+      "pdf": "encrypted.pdf",
+      "password": "extractlens-demo",
+      "expected": "Password-protected input is rejected with a clear message when no password is supplied."
+    },
+    {
+      "pdf": "malformed.pdf",
+      "expected": "Malformed input is rejected; it must not be reported as successfully verified."
+    }
+  ],
+  "files": {
+    "README.md": {
+      "bytes": 2507,
+      "sha256": "9df3ff6fc997477bd6e12287884e4b3fd51839a09a971469ae75858f6887a7bb"
+    },
+    "cjk.md": {
+      "bytes": 207,
+      "sha256": "8015381dfd4534d3d00adbf275e1bcb35dc941282b0c2d924687b3dcefd6c45b"
+    },
+    "cjk.pdf": {
+      "bytes": 2606,
+      "sha256": "1c454c6cce0241de8279435847b3771838ae691778f7ca8fa6b28c1ca4f047b1"
+    },
+    "demo-complete.md": {
+      "bytes": 2608,
+      "sha256": "8c124e343d66121856645b24a13bde780f08928a029bb1c425b5c3e5519067fd"
+    },
+    "demo.md": {
+      "bytes": 2527,
+      "sha256": "c1aa1429d1b36da65af7f8d4d36923baabacc2a89522065fc1679382e703917b"
+    },
+    "demo.pdf": {
+      "bytes": 132646,
+      "sha256": "d824350f8a8c361f3adf2d08cdf9b4d35e1b552c823604a2103bcec723720fec"
+    },
+    "encrypted.pdf": {
+      "bytes": 43403,
+      "sha256": "3b87f4fdf5c607d6baa10df17f3f70d9296f9baf426b3422e9e9a107f6abeb5e"
+    },
+    "malformed.pdf": {
+      "bytes": 116,
+      "sha256": "a5276d26cf68d710489f66a79d1e52a52514b6d3e17fd18ebc6506b2643c81b4"
+    },
+    "numbers-complete.md": {
+      "bytes": 226,
+      "sha256": "723f4dbab5b1777841761d41e8cc5834efe9a9411f2c1d279e99c53827720d68"
+    },
+    "numbers-missing-repeat.md": {
+      "bytes": 223,
+      "sha256": "756f27f5fbdc7ada10441c1b4d070b4c9a0ea91ea040dfce62cbd47045b93bc9"
+    },
+    "numbers-swapped.md": {
+      "bytes": 221,
+      "sha256": "e7760f7a4b2706563f6fb0fb98d8f295bb3034010f353553e9678062139d3bba"
+    },
+    "numbers.pdf": {
+      "bytes": 43594,
+      "sha256": "7adf4719205287dd059c4f63ec47edad08622c85119ab173a881b26f6a0086b1"
+    },
+    "rotated.md": {
+      "bytes": 102,
+      "sha256": "eb4b2dbb0a715d9bc6ce62af8c7dc9963f6793cbf9391e204264668606dec7da"
+    },
+    "rotated.pdf": {
+      "bytes": 42860,
+      "sha256": "7d1b721848b06772f60b6b7cfb493cea9a81bed331696ddc9c2d9d65286cbcfd"
+    },
+    "scanned.md": {
+      "bytes": 58,
+      "sha256": "0ce92d503de08e60d9091907773b171540d48153927c855018ab4ea486303c90"
+    },
+    "scanned.pdf": {
+      "bytes": 86766,
+      "sha256": "97a63111dcb687f197b5270d46cc3580afb91d969161cff4cf6a075ac35e4ecd"
+    }
+  }
+}
