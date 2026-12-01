@@ -9,11 +9,15 @@ export const PDF_VERSION = pdfjs.version;
 let assetOptions;
 if(isNode) {
   const {createRequire} = await import('node:module');
+  const {pathToFileURL} = await import('node:url');
   const path = await import('node:path');
   const require = createRequire(import.meta.url);
   const root = path.dirname(require.resolve('pdfjs-dist/package.json'));
-  pdfjs.GlobalWorkerOptions.workerSrc = path.join(root,'legacy','build','pdf.worker.mjs');
-  assetOptions = {cMapUrl:path.join(root,'cmaps')+path.sep,standardFontDataUrl:path.join(root,'standard_fonts')+path.sep,wasmUrl:path.join(root,'wasm')+path.sep};
+  // Dynamic import needs a file URL on Windows. PDF.js's Node asset factory,
+  // however, passes its string straight to fs.readFile and requires a final '/'.
+  pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(path.join(root,'legacy','build','pdf.worker.mjs')).href;
+  const assetDirectory = name => path.join(root,name).split(path.sep).join('/')+'/';
+  assetOptions = {cMapUrl:assetDirectory('cmaps'),standardFontDataUrl:assetDirectory('standard_fonts'),wasmUrl:assetDirectory('wasm')};
 } else {
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.min.mjs',import.meta.url).href;
   // Keep canvas rendering on the main thread; text parsing uses PDF.js's worker.

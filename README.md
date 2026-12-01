@@ -6,6 +6,8 @@
 
 Drop in an original PDF and Markdown from your existing converter. ExtractLens points to unaligned words and number occurrences, shows their source page, and lets you record what you checked. Your documents are processed in your browser. There is no account, API key, document upload endpoint, analytics, or paid model call.
 
+![ExtractLens live app: missing 842 highlighted on the original PDF beside the Markdown review](docs/screenshot-en.jpg)
+
 ## Try a real example
 
 1. Open the app and choose **Try a sample**.
